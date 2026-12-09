@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "description": "Sherex — seu ouvidor de música preferido",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": {
+    "start": "node server.js",
+    "deploy": "npx wrangler@latest deploy"
+  },
   "license": "MIT",
   "private": true
 }
