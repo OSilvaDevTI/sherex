@@ -22,6 +22,15 @@ Abra http://localhost:3000 (a porta pode ser trocada com a variável `PORT`).
 - O histórico das últimas 15 faixas e o tema claro/escuro ficam salvos no `localStorage` do navegador.
 - O servidor (`server.js`) só entrega os arquivos estáticos de `public/`.
 
+## Publicar de graça na Cloudflare
+
+O site é 100% estático, então roda no plano gratuito da Cloudflare (Workers com arquivos estáticos).
+
+```bash
+npx wrangler@latest login   # abre o navegador para autorizar sua conta Cloudflare
+npm run deploy              # publica a pasta public/ e mostra a URL *.workers.dev
+```
+
 ## Limitações
 
 - Não extrai arquivos MP3 e não bloqueia anúncios; isso violaria os termos do YouTube. Se o YouTube exibir um anúncio, ele toca antes da música.
