@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sherex</title>
+  <meta name="description" content="Sherex — Seu ouvidor de música preferido">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1c1a'/%3E%3Cpath d='M26 18v22a7 7 0 1 1-4-6.3V22l22-5v19a7 7 0 1 1-4-6.3V18z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/sherex.css">
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem("sherex-theme");
+        var t = s === "light" || s === "dark" ? s : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14"/><path d="M26 18v22a7 7 0 1 1-4-6.3V22l22-5v19a7 7 0 1 1-4-6.3V18z"/></svg>
+        <div>
+          <h1>Sherex</h1>
+          <p class="slogan">Seu ouvidor de música preferido</p>
+        </div>
+      </div>
+      <button id="theme" class="ghost" title="Alternar tema" aria-label="Alternar tema">◐</button>
+    </header>
+
+    <form id="form" class="load">
+      <input id="url" type="text" inputmode="url" placeholder="Cole o link do YouTube aqui" autocomplete="off" spellcheck="false">
+      <button type="submit" class="primary">Ouvir</button>
+    </form>
+    <p id="msg" class="msg" hidden></p>
+
+    <section id="player" class="player" hidden>
+      <div class="cover"><img id="cover" alt=""><div class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+      <div class="yt-hidden" aria-hidden="true"><div id="yt"></div></div>
+      <div class="info">
+        <p id="title" class="title">—</p>
+        <p id="author" class="author"></p>
+      </div>
+      <div class="seek">
+        <span id="cur">0:00</span>
+        <input id="bar" type="range" min="0" max="1000" value="0" aria-label="Posição">
+        <span id="dur">0:00</span>
+      </div>
+      <div class="controls">
+        <button id="back" class="ghost" title="Voltar 10s">⏪ 10</button>
+        <button id="play" class="round" title="Tocar/Pausar" aria-label="Tocar ou pausar">▶</button>
+        <button id="fwd" class="ghost" title="Avançar 10s">10 ⏩</button>
+        <label class="vol" title="Volume">🔊 <input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume"></label>
+      </div>
+    </section>
+
+    <section id="recent" class="recent" hidden>
+      <div class="recent-head"><h2>Tocadas recentemente</h2><button id="clear" class="ghost small">Limpar</button></div>
+      <ul id="list"></ul>
+    </section>
+
+    <p class="foot">O áudio é reproduzido pelo player oficial do YouTube.</p>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
