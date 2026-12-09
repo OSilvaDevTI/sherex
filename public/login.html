@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Sherex</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/sherex.css">
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem("sherex-theme");
+        var t = s === "light" || s === "dark" ? s : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <main class="app login-page">
+    <div class="login-card">
+      <svg class="logo big" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14"/><path d="M26 18v22a7 7 0 1 1-4-6.3V22l22-5v19a7 7 0 1 1-4-6.3V18z"/></svg>
+      <h1>Sherex</h1>
+      <p class="slogan">Seu ouvidor de música preferido</p>
+      <form id="login" class="login-form">
+        <input id="u" name="username" placeholder="Login" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+        <input id="p" name="password" type="password" placeholder="Senha" autocomplete="current-password" required>
+        <p id="err" class="msg" hidden></p>
+        <button type="submit" class="primary" id="go">Entrar</button>
+      </form>
+    </div>
+  </main>
+  <script src="/login.js"></script>
+</body>
+</html>

@@ -50,3 +50,16 @@ input[type=range]{accent-color:var(--accent);cursor:pointer}
 .recent img{width:56px;height:32px;object-fit:cover;border-radius:4px;flex-shrink:0;background:var(--border)}
 .recent li span{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .foot{margin-top:28px;text-align:center;font-size:12px;color:var(--text-faint)}
+
+/* Login */
+.login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding-top:0;padding-bottom:0}
+.login-card{width:100%;max-width:360px;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px 24px}
+.logo.big{width:64px;height:64px;margin:0 auto 12px;display:block}
+.login-card h1{font-size:26px}
+.login-card .slogan{margin-bottom:22px}
+.login-form{display:flex;flex-direction:column;gap:10px;text-align:left}
+.login-form input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--input-border);border-radius:8px;padding:11px 12px;outline:none}
+.login-form input:focus{border-color:var(--text-faint);box-shadow:0 0 0 3px var(--focus-ring)}
+.login-form .msg{margin:0}
+.login-form button:disabled{opacity:.6;cursor:default}
+.head-actions{display:flex;align-items:center;gap:4px}

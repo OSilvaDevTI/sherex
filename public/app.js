@@ -103,3 +103,4 @@ $('theme').onclick = () => {
   try { localStorage.setItem('sherex-theme', t); } catch {}
 };
 renderRecent();
+$('logout').onclick = async () => { try { await fetch('/api/logout', { method: 'POST' }); } catch {} location.href = '/login'; };

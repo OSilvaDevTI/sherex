@@ -2,33 +2,43 @@
 
 **Seu ouvidor de música preferido.**
 
-Cole o link de um vídeo do YouTube e ouça só o áudio, numa interface de player de música: capa, título, barra de progresso, avançar/voltar 10 s e volume. Sem contas, sem chat, sem banco de dados.
+Cole o link de um vídeo do YouTube e ouça só o áudio, numa interface de player de música: capa, título, barra de progresso, avançar/voltar 10 s e volume. Acesso por login único, sem chat e sem banco de dados.
 
 ## Como rodar
 
-Requer [Node.js](https://nodejs.org) 18 ou superior. Não há dependências para instalar.
+Requer [Node.js](https://nodejs.org) 18 ou superior.
 
 ```bash
-npm start
-# ou: node server.js
+npm install
+echo "SESSION_SECRET=troque-por-um-valor-aleatorio-longo" > .dev.vars   # só para uso local
+npm start        # wrangler dev -> http://localhost:8787
 ```
 
-Abra http://localhost:3000 (a porta pode ser trocada com a variável `PORT`).
+## Acesso
+
+O site exige login (um único usuário). A verificação é feita **no servidor**, em `src/worker.js`: no código fica só o hash PBKDF2 da senha, nunca a senha em texto. Depois de entrar, uma sessão assinada (cookie HttpOnly, 30 dias) libera o player; sem ela, o player e o JavaScript dele não são entregues. Há o botão **Sair** no topo.
+
+Para trocar usuário ou senha, gere um novo salt/hash e atualize `USERNAME`, `SALT_HEX` e `HASH_HEX` no `src/worker.js`:
+
+```bash
+node -e "const c=require('crypto');const s=c.randomBytes(16);console.log(s.toString('hex'),c.pbkdf2Sync(process.argv[1],s,100000,32,'sha256').toString('hex'))" "NOVA_SENHA"
+```
 
 ## Como funciona
 
 - Aceita links `youtube.com/watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/live/`, `music.youtube.com` ou o ID de 11 caracteres.
 - O áudio é reproduzido pelo player oficial do YouTube (IFrame API), mantido fora da tela. A interface mostra apenas a capa e os controles.
 - O histórico das últimas 15 faixas e o tema claro/escuro ficam salvos no `localStorage` do navegador.
-- O servidor (`server.js`) só entrega os arquivos estáticos de `public/`.
+- `src/worker.js` cuida do login e entrega os arquivos de `public/` só a quem estiver autenticado.
 
 ## Publicar de graça na Cloudflare
 
-O site é 100% estático, então roda no plano gratuito da Cloudflare (Workers com arquivos estáticos).
+Roda no plano gratuito (Workers + arquivos estáticos).
 
 ```bash
-npx wrangler@latest login   # abre o navegador para autorizar sua conta Cloudflare
-npm run deploy              # publica a pasta public/ e mostra a URL *.workers.dev
+npx wrangler login
+openssl rand -hex 32 | npx wrangler secret put SESSION_SECRET   # uma vez; qualquer valor aleatório longo
+npm run deploy
 ```
 
 ## Limitações
@@ -45,8 +55,10 @@ Este projeto nasceu como um ambiente de testes reconstruído com o **REA (Revers
 ## Estrutura
 
 ```
-server.js          servidor estático (Node, sem dependências)
-public/index.html  página
+src/worker.js      login + proteção das páginas (Cloudflare Worker)
+public/login.html  tela de login
+public/index.html  player (protegido)
 public/sherex.css  estilos (tema claro/escuro)
-public/app.js      lógica do player
+public/app.js      lógica do player (protegido)
+wrangler.jsonc     configuração do Worker
 ```
