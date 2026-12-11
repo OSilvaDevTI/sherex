@@ -1,0 +1,91 @@
+name: Deploy GitHub Pages
+
+# Publica uma versão estática do Sherex (pasta public/).
+# O login vira uma checagem no navegador (hash lido de src/worker.js).
+# A versão protegida no servidor continua sendo a do Cloudflare Worker.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar versão estática
+        run: |
+          set -e
+          mkdir _site
+          cp -r public/. _site/
+          SALT=$(grep -oP "SALT_HEX = '\K[0-9a-f]+" src/worker.js)
+          HASH=$(grep -oP "HASH_HEX = '\K[0-9a-f]+" src/worker.js)
+          USER_NAME=$(grep -oP "USERNAME = '\K[^']+" src/worker.js)
+          cd _site
+          # caminhos absolutos (/app.js) viram relativos, para funcionar em /sherex/
+          sed -i 's#="/#="./#g' index.html login.html
+          sed -i 's#<meta charset="utf-8">#<meta charset="utf-8"><script src="./gate.js"></script>#' index.html
+          cat > gate.js <<'EOF'
+          (function () {
+            var ok = false;
+            try { ok = Number(localStorage.getItem('sx_auth')) > Date.now(); } catch (e) {}
+            if (!ok) { document.documentElement.style.display = 'none'; location.replace('./login.html'); return; }
+            document.addEventListener('click', function (e) {
+              if (e.target.closest && e.target.closest('#logout')) {
+                e.stopPropagation(); e.preventDefault();
+                try { localStorage.removeItem('sx_auth'); } catch (x) {}
+                location.href = './login.html';
+              }
+            }, true);
+          })();
+          EOF
+          cat > login.js <<'EOF'
+          const form = document.getElementById('login'), err = document.getElementById('err'), btn = document.getElementById('go');
+          const USERNAME = '__USER__', SALT_HEX = '__SALT__', HASH_HEX = '__HASH__', ITERATIONS = 100000, DAYS = 30;
+          const enc = new TextEncoder();
+          const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+          const unhex = (s) => Uint8Array.from(s.match(/../g).map((h) => parseInt(h, 16)));
+          async function passwordOk(pw) {
+            const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unhex(SALT_HEX), iterations: ITERATIONS }, key, 256);
+            return hex(bits) === HASH_HEX;
+          }
+          try { if (Number(localStorage.getItem('sx_auth')) > Date.now()) location.replace('./'); } catch {}
+          form.onsubmit = async (e) => {
+            e.preventDefault();
+            err.hidden = true; btn.disabled = true; btn.textContent = 'Entrando…';
+            try {
+              const userOk = form.username.value.trim().toLowerCase() === USERNAME;
+              const passOk = await passwordOk(form.password.value);
+              if (userOk && passOk) {
+                localStorage.setItem('sx_auth', String(Date.now() + DAYS * 864e5));
+                return void (location.href = './');
+              }
+              await new Promise((r) => setTimeout(r, 600));
+              err.textContent = 'Login ou senha incorretos.'; err.hidden = false; form.password.value = ''; form.password.focus();
+            } catch {
+              err.textContent = 'Não foi possível entrar neste navegador.'; err.hidden = false;
+            }
+            btn.disabled = false; btn.textContent = 'Entrar';
+          };
+          EOF
+          sed -i "s/__USER__/$USER_NAME/; s/__SALT__/$SALT/; s/__HASH__/$HASH/" login.js
+          touch .nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
